@@ -20,6 +20,7 @@ class JudgeResult:
     score: float
     passed: bool
     reasoning: str
+    error: str | None = None
 
 
 class Judge(Protocol):
@@ -60,7 +61,7 @@ class GroqJudge:
             except Exception as e:  # missing key, bad config
                 sp.status = "error"
                 sp.set_output(repr(e))
-                return JudgeResult(0.0, False, f"judge unavailable: {e}")
+                return JudgeResult(0.0, False, f"judge unavailable: {e}", "unavailable")
             for attempt in (1, 2):
                 try:
                     resp = client.chat.completions.create(
@@ -74,7 +75,7 @@ class GroqJudge:
                     if attempt == 2:
                         sp.status = "error"
                         sp.set_output(repr(e))
-                        return JudgeResult(0.0, False, f"judge API error: {e!r}")
+                        return JudgeResult(0.0, False, f"judge API error: {e!r}", "provider")
                     continue
                 usage = getattr(resp, "usage", None)
                 if usage:
@@ -82,17 +83,23 @@ class GroqJudge:
                                  getattr(usage, "completion_tokens", None))
                 try:
                     data = json.loads(_strip_fences(text))
+                    score = data["score"]
+                    if type(score) not in (int, float) or not 0 <= score <= 1:
+                        raise ValueError("invalid score")
+                    if type(data["passed"]) is not bool:
+                        raise ValueError("invalid verdict")
                     result = JudgeResult(
-                        score=float(data["score"]),
-                        passed=bool(data["passed"]),
+                        score=float(score),
+                        passed=data["passed"],
                         reasoning=str(data.get("reasoning", "")),
                     )
                     sp.set_output(result.__dict__)
                     return result
                 except (json.JSONDecodeError, KeyError, ValueError, TypeError):
                     if attempt == 2:
+                        sp.status = "error"
                         sp.set_output(text)
-                        return JudgeResult(0.0, False, f"unparseable judge response: {text[:500]}")
+                        return JudgeResult(0.0, False, f"unparseable judge response: {text[:500]}", "invalid_response")
         # unreachable
         return JudgeResult(0.0, False, "judge failed")
 

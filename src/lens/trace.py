@@ -1,10 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 import atexit
 import contextvars
 import functools
 import inspect
 import logging
+import re
 import subprocess
 import uuid
 from contextlib import contextmanager
@@ -173,8 +175,15 @@ def current_trace_id() -> str | None:
     return sp.trace_id if sp else None
 
 
+def trace_context() -> str | None:
+    """Return only the two IDs needed by a trusted worker."""
+    parent = current_span()
+    return f"{parent.trace_id}:{parent.id}" if parent else None
+
+
 @contextmanager
-def span(name: str, kind: str = "function", *, attributes: dict | None = None):
+def span(name: str, kind: str = "function", *, attributes: dict | None = None,
+         parent_context: str | None = None):
     tracer = _try_get_tracer()
     if tracer is None:
         yield _NullSpan()
@@ -182,9 +191,17 @@ def span(name: str, kind: str = "function", *, attributes: dict | None = None):
     parent = _current_span.get()
     sp = Span(tracer, name, kind, parent, attributes,
               trace_id=None if parent else _eval_trace_id.get())
+    if parent is None and _eval_trace_id.get() is None and isinstance(parent_context, str):
+        if re.fullmatch(r"[0-9a-f]{32}:[0-9a-f]{32}", parent_context):
+            trace_id, parent_id = parent_context.split(":")
+            if int(trace_id, 16) and int(parent_id, 16):
+                sp.trace_id, sp.parent_span_id = trace_id, parent_id
     token = _current_span.set(sp)
     try:
         yield sp
+    except (asyncio.CancelledError, GeneratorExit):
+        sp.status = "cancelled"
+        raise
     except Exception as e:
         sp.status = "error"
         if tracer.store.capture:
