@@ -12,10 +12,14 @@
 | Verify the installed wheel on hosted runners | [Checks](https://github.com/amangit1314/lens/actions) | Pending hosted CI |
 | [#4](https://github.com/amangit1314/lens/issues/4) Publish a versioned artifact | [Releases](https://github.com/amangit1314/lens/releases) | Source install verified, wheel in draft |
 
-## Next reliability work
+## Reliability on main
 
-- [#5](https://github.com/amangit1314/lens/issues/5) **Judge reliability.** Reject malformed verdicts, including string booleans and scores outside 0–1. Compare a fixed rubric against human labels and report disagreements separately from provider errors.
-- [#6](https://github.com/amangit1314/lens/issues/6) **Streaming coverage.** Test early cancellation and late provider errors for sync and async streams. Verify consumption duration and token counts where available.
-- [#7](https://github.com/amangit1314/lens/issues/7) **Cross-process context.** Demonstrate parent-child linkage between a request and a queue worker with concurrent jobs, including missing or malformed context.
+[PR #8](https://github.com/amangit1314/lens/pull/8) merged after 97 tests passed locally on Python 3.11, 3.12 and 3.15. These changes are on the development branch for 0.2.0 and are outside the 0.1.0 wheel.
+
+| Issue | Progress | Evidence |
+|---|---|---|
+| [#5 Judge reliability](https://github.com/amangit1314/lens/issues/5) | Strict validation implemented. Independent annotation pending. | [Four synthetic cases](RELIABILITY.md#recorded-live-probe) |
+| [#6 Stream consumption](https://github.com/amangit1314/lens/issues/6) | Closed | [Eight stream tests](../tests/test_stream.py) |
+| [#7 Worker context](https://github.com/amangit1314/lens/issues/7) | Closed | [Process handoff and invalid inputs](../tests/test_worker.py) |
 
 For each change, record a reproduction and acceptance test in an issue. Link the pull request and close the issue with a test run, measurement or release link. The first release records prior local work retrospectively.

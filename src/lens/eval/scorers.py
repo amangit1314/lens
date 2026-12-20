@@ -13,7 +13,7 @@ from .dataset import Case
 class ScoreResult:
     scorer: str
     passed: bool
-    score: float
+    score: float | None
     detail: dict = field(default_factory=dict)
 
 
@@ -89,6 +89,8 @@ def llm_judge(rubric: str):
     def score(ctx: ScoreContext) -> ScoreResult:
         from .judge import get_judge
         res = get_judge().score(input=ctx.case.input, output=ctx.output, rubric=rubric)
+        if res.error:
+            return ScoreResult("llm_judge", False, None, {"error": res.error})
         return ScoreResult("llm_judge", res.passed, res.score,
                            {"rubric": rubric, "reasoning": res.reasoning})
     return score
