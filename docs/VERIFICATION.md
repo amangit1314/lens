@@ -17,4 +17,10 @@ The final artifact is `lens-0.1.0-py3-none-any.whl` with SHA-256 `d04fb94809ba9d
 
 Both consumers now use a relative wheel path inside their own repository. The lockfiles passed `uv lock --check` and dry-run sync resolved each local wheel. Include each vendor file in its consumer commit. Do not stage raw databases, generated reports or local agent links.
 
-All 74 Lens tests passed locally on Python 3.11, 3.12 and 3.15, including the four installed SDK patch checks. Both bundled wheels matched the final artifact byte for byte. ApplyPilot's isolated tracing test passed with database fixtures disabled. Hosted CI, Docker builds and full consumer suites were not run.
+All 74 Lens tests passed locally on Python 3.11, 3.12 and 3.15, including the four installed SDK patch checks. Both bundled wheels matched the final artifact byte for byte. ApplyPilot's isolated tracing test passed with database fixtures disabled. Docker builds and full consumer suites were not run.
+
+## Public release
+
+[Six hosted jobs](https://github.com/amangit1314/lens/actions/runs/50617800402) verified the pinned release and development source on Python 3.11, 3.12 and 3.15. Each job built and installed a wheel outside the checkout.
+
+[Version 0.1.0](https://github.com/amangit1314/lens/releases/tag/v0.1.0) points to commit `ca43b5f4f0b405f1bd8af0f12e50d270ecbf1945`. The anonymous download matched SHA256SUMS and the original local digest. Two fresh Python 3.12 environments installed the wheel from its public URL. Both reported 0.1.0, passed the 2/2 baseline and detected the injected math failure at 1/2. The evaluation and the regression gate each exited 1 as expected.

@@ -1,19 +1,21 @@
-# lens
+# Lens
+
+[![Lens checks](https://github.com/amangit1314/lens/actions/workflows/checks.yml/badge.svg)](https://github.com/amangit1314/lens/actions/workflows/checks.yml) · [Release notes and checksum](https://github.com/amangit1314/lens/releases/tag/v0.1.0)
 
 Trace Python model calls to SQLite and compare evaluations before a release. In the [offline demo](examples/check-regression.sh), one wrong answer drops the pass rate from 2/2 to 1/2. Lens names the failing case and exits 1.
 
 [Engineering decisions and alternatives](docs/ENGINEERING.md) · [Benchmark](docs/BENCHMARK.md) · [Live traces](docs/VERIFICATION.md) · [Roadmap](docs/ROADMAP.md)
 
-Development on main includes [stream tracing, worker handoff and stricter judge validation](docs/RELIABILITY.md). The 0.1.0 snapshot below predates those features.
+Development on main includes [stream tracing, worker handoff and stricter judge validation](docs/RELIABILITY.md). The 0.1.0 release below predates those features.
 
-## Install the verified source snapshot
+## Install Lens 0.1.0
 
 ```bash
-python -m pip install https://github.com/amangit1314/lens/archive/4ca2fa1bf319c65db3ed9dd9bcd21c75be68c0f1.tar.gz
+python -m pip install https://github.com/amangit1314/lens/releases/download/v0.1.0/lens-0.1.0-py3-none-any.whl
 lens --help
 ```
 
-Track the versioned wheel in [issue #4](https://github.com/amangit1314/lens/issues/4).
+Use Python 3.11 or later. To check the download manually, compare the wheel with SHA256SUMS on the release page.
 
 ## Try it offline
 
@@ -28,7 +30,7 @@ uv build --wheel
 
 ## Install in another project
 
-Copy the wheel from `dist/` to the other project's `vendor/` folder. Run one of these commands in that project.
+Copy the 0.1.0 wheel from the release page to the other project's `vendor/` folder. Run one of these commands in that project.
 
 ```bash
 python -m pip install vendor/lens-0.1.0-py3-none-any.whl
