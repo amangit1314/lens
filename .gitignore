@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.lens/
+traces.db
+dist/
+*.egg-info/
+.pytest_cache/
+report.html
+
+.agents/skills/
+graphify-out/
+report-*.html
+
+.DS_Store

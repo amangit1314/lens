@@ -1,0 +1,7 @@
+- id: greeting
+  input: "Say hello to the world."
+  expected: "hello"
+  metadata: {topic: smoke}
+- id: math
+  input: "What is 2 + 2? Answer with the number only."
+  expected: "4"
