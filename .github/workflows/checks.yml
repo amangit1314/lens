@@ -1,0 +1,28 @@
+name: Lens checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    name: Python ${{ matrix.python }} · ${{ matrix.source }}
+    strategy:
+      matrix:
+        source: [current, v0.1.0]
+        python: ['3.11', '3.12', '3.15']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.source == 'v0.1.0' && 'ca43b5f4f0b405f1bd8af0f12e50d270ecbf1945' || github.sha }}
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv python install ${{ matrix.python }}
+      - run: uv run --python ${{ matrix.python }} --locked --all-extras pytest -q
+      - run: uv build --wheel
+      - name: Verify installed wheel outside checkout
+        run: |
+          uv venv --python ${{ matrix.python }} "$RUNNER_TEMP/consumer"
+          source "$RUNNER_TEMP/consumer/bin/activate"
+          uv pip install dist/*.whl
+          cd "$RUNNER_TEMP"
+          bash "$GITHUB_WORKSPACE/examples/check-regression.sh"
