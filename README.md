@@ -4,6 +4,15 @@ Trace Python model calls to SQLite and compare evaluations before a release. In 
 
 [Engineering decisions and alternatives](docs/ENGINEERING.md) · [Benchmark](docs/BENCHMARK.md) · [Live traces](docs/VERIFICATION.md) · [Roadmap](docs/ROADMAP.md)
 
+## Install the verified source snapshot
+
+```bash
+python -m pip install https://github.com/amangit1314/lens/archive/4ca2fa1bf319c65db3ed9dd9bcd21c75be68c0f1.tar.gz
+lens --help
+```
+
+Track the versioned wheel in [issue #4](https://github.com/amangit1314/lens/issues/4).
+
 ## Try it offline
 
 Use Python 3.11+ and uv from this checkout. The demo runs in a temporary directory with synthetic inputs and a stub judge. It verifies that the HTML report identifies the deliberately broken math case.
