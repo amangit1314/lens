@@ -18,7 +18,7 @@
 
 | Issue | Progress | Evidence |
 |---|---|---|
-| [#5 Judge reliability](https://github.com/amangit1314/lens/issues/5) | Strict validation implemented. Independent annotation pending. | [Four synthetic cases](RELIABILITY.md#recorded-live-probe) |
+| [#5 Judge reliability](https://github.com/amangit1314/lens/issues/5) | Strict validation and live calibration complete. | [10 human-labeled cases](RELIABILITY.md#independent-human-labels) |
 | [#6 Stream consumption](https://github.com/amangit1314/lens/issues/6) | Closed | [Eight stream tests](../tests/test_stream.py) |
 | [#7 Worker context](https://github.com/amangit1314/lens/issues/7) | Closed | [Process handoff and invalid inputs](../tests/test_worker.py) |
 

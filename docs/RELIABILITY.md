@@ -63,3 +63,15 @@ With the fixed rubric and `openai/gpt-oss-120b`, all four synthetic calls return
 | D | Pass | Pass | Valid paraphrase |
 
 Reproduce with `python examples/judge_agreement.py pass fail fail pass` in a configured development environment. No credentials are required for unit tests.
+
+### Independent human labels
+
+Run `python examples/human_agreement.py` with GROQ_API_KEY set. This downloads the [UCI Sentiment Labelled Sentences dataset](https://archive.ics.uci.edu/dataset/331/sentiment+labelled+sentences) by Dimitrios Kotzias (2015), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [original paper, section 5](https://datalab.ics.uci.edu/papers/kdd2015_dimitris.pdf#page=5) describes the manual labeling. No review text is bundled here.
+
+The probe takes rows 1–10 in the Yelp file in their original order. It asks the judge whether the proposed label “positive” fits each review. The reference is kept local. A pass agrees with a positive human label and a fail agrees with a negative one. Only the public review, proposed answer and rubric go to Groq.
+
+| Model | Available | Agreements | Disagreements | Provider or parsing errors |
+|---|---:|---:|---:|---:|
+| openai/gpt-oss-120b | 10/10 | 10/10 | 0 | 0 |
+
+This is one live run on a small convenience sample. It tests binary sentiment judgments. It cannot establish agreement on retrieval grounding, general factuality or other domains. Reruns can differ.
