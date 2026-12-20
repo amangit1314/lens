@@ -72,3 +72,33 @@ def test_groq_judge_parses_json(tmp_path, monkeypatch):
     s = Store(tmp_path / "t.db")
     span = s.spans_for_trace(s.recent_traces(1)[0].trace_id)[0]
     assert span.attributes.get("lens.is_judge") is True
+
+
+@pytest.mark.parametrize("score,passed", [
+    (0.5, "false"), (0.5, 1), (True, True), ("0.8", True),
+    (-0.1, False), (1.1, True), (float("nan"), True), (float("inf"), True),
+])
+def test_invalid_verdict_fails_closed(tmp_path, monkeypatch, score, passed):
+    from unittest.mock import Mock
+
+    client = Mock()
+    response = client.chat.completions.create.return_value
+    response.usage = None
+    message = Mock(content=json.dumps({"score": score, "passed": passed}))
+    response.choices = [Mock(message=message)]
+    judge = GroqJudge()
+    monkeypatch.setattr(judge, "_client", lambda: client)
+    result = judge.score(input="q", output="a", rubric="correct")
+    assert result.error == "invalid_response" and not result.passed
+    assert client.chat.completions.create.call_count == 2
+    store = Store(tmp_path / "t.db")
+    assert store.spans_for_trace(store.recent_traces(1)[0].trace_id)[0].status == "error"
+
+
+def test_unavailable_judge_does_not_count_as_numeric_score(monkeypatch):
+    from lens.eval.dataset import Case
+    from lens.eval.scorers import ScoreContext, llm_judge
+    monkeypatch.setattr("lens.eval.judge._judge", GroqJudge())
+    result = llm_judge("correct")(ScoreContext(Case("math", "2+2"), "4", 1, 0))
+    assert not result.passed and result.score is None
+    assert result.detail == {"error": "unavailable"}
