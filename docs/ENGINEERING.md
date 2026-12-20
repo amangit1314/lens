@@ -4,7 +4,7 @@ Repo-RAG retrieves evidence and answers questions. ApplyPilot extracts structure
 
 ## Follow one request
 
-1. An entry span creates a trace ID. Python context variables let a nested retrieval or model call inherit its parent across awaits. Separate services and queue workers need explicit propagation, which Lens does not implement.
+1. An entry span creates a trace ID. Python context variables let a nested retrieval or model call inherit its parent across awaits. Separate services and queue workers need explicit propagation. The [development API](RELIABILITY.md#queue-workers) supports trusted workers sharing a database.
 2. An adapter wraps the SDK method once and returns the original response. This avoids a proxy, but SDK paths can change. Installed-SDK tests check all four adapters. A manual span covers other providers and stream consumption.
 3. SQLite stores the span tree locally. A synchronous commit makes traces immediately inspectable and adds [measurable overhead](BENCHMARK.md). Use metadata-only capture for sensitive traffic. Identifiers still need care.
 4. Scorers check the answer and resource use. Deterministic assertions catch known errors. A live judge can assess a rubric but adds model uncertainty and sends content to a provider. The offline demo uses a passing stub, so its quality signal comes from the deterministic assertion.

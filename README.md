@@ -4,6 +4,8 @@ Trace Python model calls to SQLite and compare evaluations before a release. In 
 
 [Engineering decisions and alternatives](docs/ENGINEERING.md) · [Benchmark](docs/BENCHMARK.md) · [Live traces](docs/VERIFICATION.md) · [Roadmap](docs/ROADMAP.md)
 
+Development on main includes [stream tracing, worker handoff and stricter judge validation](docs/RELIABILITY.md). The 0.1.0 snapshot below predates those features.
+
 ## Install the verified source snapshot
 
 ```bash
